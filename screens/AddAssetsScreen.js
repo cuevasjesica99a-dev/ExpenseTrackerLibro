@@ -1,14 +1,11 @@
-import { View, Text, StyleSheet } from 'react-native';
+import React from 'react';
+import { ExpenseProvider } from '../context/ExpenseContext';
+import AddAssets from '../components/AddAssets';
 
 export default function AddAssetsScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Add Assets</Text>
-    </View>
+    <ExpenseProvider>
+      <AddAssets />
+    </ExpenseProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  title: { fontSize: 24, fontWeight: 'bold' },
-});

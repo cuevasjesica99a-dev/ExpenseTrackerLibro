@@ -1,41 +1,82 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+import React from 'react';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
+import AppLayout from './components/AppLayout';
 
-## Expo has changed — do not trust your training data
+import HomeScreen from './screens/HomeScreen';
+import AddAssetsScreen from './screens/AddAssetsScreen';
+import TransactionScreen from './screens/TransactionScreen';
+import StatsScreen from './screens/StatsScreen';
+import TransactionDetailScreen from './screens/TransactionDetailScreen';
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+const MyTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    text: 'rgba(80, 3, 136, 1)',
+    primary: '#C0C0C0',
+    background: '#1ABC9C',
+  },
+};
 
-## Commands
+// Envuelve cada pantalla con el degradado
+function withAppLayout(Component) {
+  return function Wrapper(props) {
+    return (
+      <AppLayout>
+        <Component {...props} />
+      </AppLayout>
+    );
+  };
+}
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+const HomeScreenWithLayout = withAppLayout(HomeScreen);
+const AddAssetsScreenWithLayout = withAppLayout(AddAssetsScreen);
+const TransactionScreenWithLayout = withAppLayout(TransactionScreen);
+const StatsScreenWithLayout = withAppLayout(StatsScreen);
+const TransactionDetailScreenWithLayout = withAppLayout(TransactionDetailScreen);
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+// Elige el ícono de cada pestaña
+function getTabIcon(routeName, focused) {
+  if (routeName === 'Home') return focused ? 'home' : 'home-outline';
+  if (routeName === 'Stats') return focused ? 'bar-chart' : 'bar-chart-outline';
+  if (routeName === 'Add Assets') return focused ? 'add-circle' : 'add-circle-outline';
+  if (routeName === 'Transaction') return focused ? 'wallet' : 'wallet-outline';
+  return 'ellipse-outline';
+}
 
-Run lint and typecheck before declaring any task done.
+function TransactionStack() {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen name="Transactions" component={TransactionScreenWithLayout} />
+      <Stack.Screen name="TransactionDetail" component={TransactionDetailScreenWithLayout} />
+    </Stack.Navigator>
+  );
+}
 
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+export default function App() {
+  return (
+    <NavigationContainer theme={MyTheme}>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarActiveTintColor: '#5F9EA0',
+          tabBarInactiveTintColor: '#5F9EA0',
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={getTabIcon(route.name, focused)} size={size || 24} color={color} />
+          ),
+        })}
+      >
+        <Tab.Screen name="Home" component={HomeScreenWithLayout} />
+        <Tab.Screen name="Add Assets" component={AddAssetsScreenWithLayout} />
+        <Tab.Screen name="Transaction" component={TransactionStack} />
+        <Tab.Screen name="Stats" component={StatsScreenWithLayout} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}
