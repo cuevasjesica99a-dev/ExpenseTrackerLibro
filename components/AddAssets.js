@@ -1,24 +1,75 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, TextInput, Button, FlatList, TouchableOpacity } from 'react-native';
-import React, { useState } from 'react';
+import {
+  StyleSheet, Text, View, TextInput, Button,
+  FlatList, TouchableOpacity, Image,
+} from 'react-native';
+import React, { useState, useRef } from 'react';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useExpenses } from '../context/ExpenseContext';
 
 export default function AddAssets() {
   const { expenses, addExpense, deleteExpense } = useExpenses();
-  const [type, setType] = useState('Expense'); // 'Expense' o 'Income'
+
+  // Estado del formulario
+  const [type, setType] = useState('Expense');
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
   const [date, setDate] = useState('');
 
+  // Estado de la cámara (nuevo)
+  const [permission, requestPermission] = useCameraPermissions();
+  const [showCamera, setShowCamera] = useState(false);
+  const [receiptUri, setReceiptUri] = useState(null);
+  const cameraRef = useRef(null);
+
+  // Pide permiso solo cuando se toca "Attach Receipt"
+  const handleAttachReceipt = async () => {
+    if (!permission?.granted) {
+      const { granted } = await requestPermission();
+      if (!granted) {
+        alert('Camera permission is required to attach receipts.');
+        return;
+      }
+    }
+    setShowCamera(true);
+  };
+
+  // Saca la foto y vuelve al formulario
+  const handleCapture = async () => {
+    if (cameraRef.current) {
+      const photo = await cameraRef.current.takePictureAsync({ quality: 0.5 });
+      setReceiptUri(photo.uri);
+      setShowCamera(false);
+    }
+  };
+
   const handleAddExpense = () => {
-    if (!name || !amount || !category || !date) return; // validación
-    addExpense({ type, name, amount, category, date });
+    if (!name || !amount || !category || !date) return;
+    addExpense({ type, name, amount, category, date, receiptUri });
     setName('');
     setAmount('');
     setCategory('');
     setDate('');
+    setReceiptUri(null); // limpia la foto después de guardar
   };
+
+  // Si la cámara está activa, se muestra en lugar del formulario
+  if (showCamera) {
+    return (
+      <View style={styles.cameraContainer}>
+        <CameraView style={styles.cameraView} ref={cameraRef} />
+        <View style={styles.cameraControls}>
+          <TouchableOpacity style={styles.captureBtn} onPress={handleCapture}>
+            <Text style={styles.captureBtnText}>📸 Capture Receipt</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowCamera(false)}>
+            <Text style={styles.cancelBtnText}>Cancel</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -68,8 +119,21 @@ export default function AddAssets() {
           value={date}
           onChangeText={setDate}
         />
-            <Button title={`Add ${type}`} onPress={handleAddExpense} />
-        </View>
+
+        {/* Botón para adjuntar comprobante (nuevo) */}
+        <TouchableOpacity style={styles.receiptBtn} onPress={handleAttachReceipt}>
+          <Text style={styles.receiptBtnText}>
+            {receiptUri ? '☑ Receipt Attached' : '📎 Attach Receipt'}
+          </Text>
+        </TouchableOpacity>
+
+        {/* Vista previa de la foto (nuevo) */}
+        {receiptUri && (
+          <Image source={{ uri: receiptUri }} style={styles.receiptThumbnail} resizeMode="cover" />
+        )}
+
+        <Button title={`Add ${type}`} onPress={handleAddExpense} />
+      </View>
 
       {/* Lista */}
       <Text style={styles.title}>Expenses</Text>
@@ -78,9 +142,14 @@ export default function AddAssets() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.expenseItem}>
-            <Text style={styles.expenseText}>
-              {item.type} | {item.name} | {item.amount} | {item.category} - {item.date}
-            </Text>
+            <View style={styles.expenseInfo}>
+              <Text>
+                {item.type} | {item.name} | Gs. {item.amount} | {item.category}
+              </Text>
+            </View>
+            {item.receiptUri && (
+              <Image source={{ uri: item.receiptUri }} style={styles.listThumbnail} resizeMode="cover" />
+            )}
             <TouchableOpacity onPress={() => deleteExpense(item.id)}>
               <Text style={styles.deleteBtn}>Delete</Text>
             </TouchableOpacity>
@@ -123,7 +192,6 @@ const styles = StyleSheet.create({
     borderBottomColor: '#eee',
     width: '100%',
   },
-  expenseText: { flexShrink: 1 },
   deleteBtn: { color: 'red', marginLeft: 10 },
   typeRow: {
     flexDirection: 'row',
@@ -163,4 +231,41 @@ const styles = StyleSheet.create({
   categoryBtnActive: { backgroundColor: '#007AFF', borderColor: '#007AFF' },
   categoryBtnText: { color: '#222', fontWeight: '500', fontSize: 15 },
   categoryBtnTextActive: { color: '#fff' },
+
+  // Estilos nuevos de la cámara
+  cameraContainer: { flex: 1 },
+  cameraView: { flex: 1 },
+  cameraControls: {
+    position: 'absolute',
+    bottom: 40,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    gap: 12,
+  },
+  captureBtn: {
+    backgroundColor: '#007AFF',
+    paddingVertical: 14,
+    paddingHorizontal: 40,
+    borderRadius: 30,
+  },
+  captureBtnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  cancelBtn: {
+    backgroundColor: '#FF3B30',
+    paddingVertical: 10,
+    paddingHorizontal: 30,
+    borderRadius: 20,
+  },
+  cancelBtnText: { color: '#fff', fontSize: 14 },
+  receiptBtn: {
+    backgroundColor: '#f0f0f0',
+    padding: 10,
+    borderRadius: 8,
+    marginBottom: 10,
+    alignItems: 'center',
+  },
+  receiptBtnText: { color: '#007AFF', fontWeight: '500' },
+  receiptThumbnail: { width: '100%', height: 120, borderRadius: 8, marginBottom: 10 },
+  expenseInfo: { flex: 1 },
+  listThumbnail: { width: 48, height: 48, borderRadius: 6, marginLeft: 8 },
 });
