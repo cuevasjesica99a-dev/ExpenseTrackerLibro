@@ -1,12 +1,29 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { loadExpenses, saveExpenses } from '../storage/expensesStorage';
 
 const ExpenseContext = createContext();
 
 export function ExpenseProvider({ children }) {
   const [expenses, setExpenses] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+
+  // 1. Al abrir la app: leer los movimientos guardados
+  useEffect(() => {
+    loadExpenses()
+      .then((saved) => setExpenses(saved))
+      .catch(() => setExpenses([]))
+      .finally(() => setLoaded(true));
+  }, []);
+
+  // 2. Cada vez que cambia la lista: guardarla
+  useEffect(() => {
+    if (loaded) {
+      saveExpenses(expenses);
+    }
+  }, [expenses, loaded]);
 
   const addExpense = (expense) => {
-    setExpenses((prev) => [...prev, { ...expense, id: Date.now().toString() }]);
+    setExpenses((prev) => [{ ...expense, id: Date.now().toString() }, ...prev]);
   };
 
   const deleteExpense = (id) => {
@@ -14,7 +31,7 @@ export function ExpenseProvider({ children }) {
   };
 
   return (
-    <ExpenseContext.Provider value={{ expenses, addExpense, deleteExpense }}>
+    <ExpenseContext.Provider value={{ expenses, loaded, addExpense, deleteExpense }}>
       {children}
     </ExpenseContext.Provider>
   );
