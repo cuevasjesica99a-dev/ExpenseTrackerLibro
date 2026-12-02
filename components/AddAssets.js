@@ -11,7 +11,7 @@ export default function AddAssets() {
   const { expenses, addExpense, deleteExpense } = useExpenses();
 
   // Estado del formulario
-  const [type, setType] = useState('Expense');
+  const [type, setType] = useState('Gasto');
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
@@ -23,12 +23,12 @@ export default function AddAssets() {
   const [receiptUri, setReceiptUri] = useState(null);
   const cameraRef = useRef(null);
 
-  // Pide permiso solo cuando se toca "Attach Receipt"
+  // Pide permiso solo cuando se toca "Adjuntar comprobante"
   const handleAttachReceipt = async () => {
     if (!permission?.granted) {
       const { granted } = await requestPermission();
       if (!granted) {
-        alert('Camera permission is required to attach receipts.');
+        alert('Camera permission is required to Adjuntar comprobantes.');
         return;
       }
     }
@@ -61,10 +61,10 @@ export default function AddAssets() {
         <CameraView style={styles.cameraView} ref={cameraRef} />
         <View style={styles.cameraControls}>
           <TouchableOpacity style={styles.captureBtn} onPress={handleCapture}>
-            <Text style={styles.captureBtnText}>📸 Capture Receipt</Text>
+            <Text style={styles.captureBtnText}>📸 Tomar foto</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowCamera(false)}>
-            <Text style={styles.cancelBtnText}>Cancel</Text>
+            <Text style={styles.cancelBtnText}>Cancelar</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -75,7 +75,7 @@ export default function AddAssets() {
     <View style={styles.container}>
       {/* Botones Expense / Income */}
       <View style={styles.typeRow}>
-        {['Expense', 'Income'].map((t) => (
+        {['Gasto', 'Ingreso'].map((t) => (
           <TouchableOpacity
             key={t}
             style={[styles.typeBtn, type === t && styles.typeBtnActive]}
@@ -86,21 +86,21 @@ export default function AddAssets() {
         ))}
       </View>
 
-      <Text style={styles.title}>Add {type}</Text>
+      <Text style={styles.title}>Nuevo {type}</Text>
 
       {/* Formulario */}
       <View style={styles.box}>
-        <TextInput style={styles.input} placeholder="Name" value={name} onChangeText={setName} />
+        <TextInput style={styles.input} placeholder="Descripción" value={name} onChangeText={setName} />
         <TextInput
           style={styles.input}
-          placeholder="Amount"
+          placeholder="Monto (Gs.)"
           keyboardType="numeric"
           value={amount}
           onChangeText={setAmount}
         />
 
         <View style={styles.categoryRow}>
-          {['Travel', 'Fuel', 'Food', 'Utility', 'Others'].map((cat) => (
+          {['Comida', 'Transporte', 'Combustible', 'Servicios', 'Sueldo', 'Otros'].map((cat) => (
             <TouchableOpacity
               key={cat}
               style={[styles.categoryBtn, category === cat && styles.categoryBtnActive]}
@@ -115,7 +115,7 @@ export default function AddAssets() {
 
         <TextInput
           style={styles.input}
-          placeholder="Date (YYYY-MM-DD)"
+          placeholder="Fecha (AAAA-MM-DD)"
           value={date}
           onChangeText={setDate}
         />
@@ -123,7 +123,7 @@ export default function AddAssets() {
         {/* Botón para adjuntar comprobante (nuevo) */}
         <TouchableOpacity style={styles.receiptBtn} onPress={handleAttachReceipt}>
           <Text style={styles.receiptBtnText}>
-            {receiptUri ? '☑ Receipt Attached' : '📎 Attach Receipt'}
+            {receiptUri ? '☑ Comprobante adjunto' : '📎 Adjuntar comprobante'}
           </Text>
         </TouchableOpacity>
 
@@ -132,11 +132,11 @@ export default function AddAssets() {
           <Image source={{ uri: receiptUri }} style={styles.receiptThumbnail} resizeMode="cover" />
         )}
 
-        <Button title={`Add ${type}`} onPress={handleAddExpense} />
+        <Button title={`Guardar ${type}`} onPress={handleAddExpense} />
       </View>
 
       {/* Lista */}
-      <Text style={styles.title}>Expenses</Text>
+      <Text style={styles.title}>Movimientos</Text>
       <FlatList
         data={expenses}
         keyExtractor={(item) => item.id}
@@ -151,11 +151,11 @@ export default function AddAssets() {
               <Image source={{ uri: item.receiptUri }} style={styles.listThumbnail} resizeMode="cover" />
             )}
             <TouchableOpacity onPress={() => deleteExpense(item.id)}>
-              <Text style={styles.deleteBtn}>Delete</Text>
+              <Text style={styles.deleteBtn}>Eliminar</Text>
             </TouchableOpacity>
           </View>
         )}
-        ListEmptyComponent={<Text>No expenses yet.</Text>}
+        ListEmptyComponent={<Text>Todavía no hay movimientos.</Text>}
       />
       <StatusBar style="auto" />
     </View>

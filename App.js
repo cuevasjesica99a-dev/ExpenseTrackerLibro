@@ -53,8 +53,8 @@ function getTabIcon(routeName, focused) {
 function TransactionStack() {
   return (
     <Stack.Navigator>
-      <Stack.Screen name="Transactions" component={TransactionScreenWithLayout} />
-      <Stack.Screen name="TransactionDetail" component={TransactionDetailScreenWithLayout} />
+      <Stack.Screen name="Transactions" component={TransactionScreenWithLayout} options={{ title: 'Movimientos' }} />
+      <Stack.Screen name="TransactionDetail" component={TransactionDetailScreenWithLayout} options={{ title: 'Detalle' }} />
     </Stack.Navigator>
   );
 }
@@ -72,10 +72,10 @@ export default function App() {
           ),
         })}
       >
-        <Tab.Screen name="Home" component={HomeScreenWithLayout} />
-        <Tab.Screen name="Add Assets" component={AddAssetsScreenWithLayout} />
-        <Tab.Screen name="Transaction" component={TransactionStack} />
-        <Tab.Screen name="Stats" component={StatsScreenWithLayout} />
+        <Tab.Screen name="Home" component={HomeScreenWithLayout} options={{ title: 'Inicio' }} />
+        <Tab.Screen name="Add Assets" component={AddAssetsScreenWithLayout} options={{ title: 'Agregar' }} />
+        <Tab.Screen name="Transaction" component={TransactionStack} options={{ title: 'Movimientos' }} />
+        <Tab.Screen name="Stats" component={StatsScreenWithLayout} options={{ title: 'Estadísticas' }} />
       </Tab.Navigator>
     </NavigationContainer>
   );
