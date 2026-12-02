@@ -10,6 +10,7 @@ import AddAssetsScreen from './screens/AddAssetsScreen';
 import TransactionScreen from './screens/TransactionScreen';
 import StatsScreen from './screens/StatsScreen';
 import TransactionDetailScreen from './screens/TransactionDetailScreen';
+import { ExpenseProvider } from './context/ExpenseContext';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -61,22 +62,24 @@ function TransactionStack() {
 
 export default function App() {
   return (
-    <NavigationContainer theme={MyTheme}>
-      <Tab.Navigator
-        screenOptions={({ route }) => ({
-          headerShown: false,
-          tabBarActiveTintColor: '#5F9EA0',
-          tabBarInactiveTintColor: '#5F9EA0',
-          tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={getTabIcon(route.name, focused)} size={size || 24} color={color} />
-          ),
-        })}
-      >
-        <Tab.Screen name="Home" component={HomeScreenWithLayout} options={{ title: 'Inicio' }} />
-        <Tab.Screen name="Add Assets" component={AddAssetsScreenWithLayout} options={{ title: 'Agregar' }} />
-        <Tab.Screen name="Transaction" component={TransactionStack} options={{ title: 'Movimientos' }} />
-        <Tab.Screen name="Stats" component={StatsScreenWithLayout} options={{ title: 'Estadísticas' }} />
-      </Tab.Navigator>
-    </NavigationContainer>
+    <ExpenseProvider>
+      <NavigationContainer theme={MyTheme}>
+        <Tab.Navigator
+          screenOptions={({ route }) => ({
+            headerShown: false,
+            tabBarActiveTintColor: '#5F9EA0',
+            tabBarInactiveTintColor: '#5F9EA0',
+            tabBarIcon: ({ focused, color, size }) => (
+              <Ionicons name={getTabIcon(route.name, focused)} size={size || 24} color={color} />
+            ),
+          })}
+        >
+          <Tab.Screen name="Home" component={HomeScreenWithLayout} options={{ title: 'Inicio' }} />
+          <Tab.Screen name="Add Assets" component={AddAssetsScreenWithLayout} options={{ title: 'Agregar' }} />
+          <Tab.Screen name="Transaction" component={TransactionStack} options={{ title: 'Movimientos' }} />
+          <Tab.Screen name="Stats" component={StatsScreenWithLayout} options={{ title: 'Estadísticas' }} />
+        </Tab.Navigator>
+      </NavigationContainer>
+    </ExpenseProvider>
   );
 }
